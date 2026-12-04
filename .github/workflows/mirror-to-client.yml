@@ -1,0 +1,63 @@
+# Copies every push on `main` to Dr. Nurullah's own GitHub repository,
+# where Hostinger picks it up and redeploys the site automatically.
+#
+# Needs two secrets in THIS repository (Settings → Secrets and variables → Actions):
+#   TARGET_REPO        e.g. drnurullah/drmdnurullah   (owner/name of his repo)
+#   TARGET_DEPLOY_KEY  the PRIVATE SSH key whose public half is a Deploy Key
+#                      with write access on his repo
+# Until both are set, the job skips without failing.
+# Guide (Bangla): docs/AUTO-DEPLOY-BN.md
+
+name: Mirror to client repo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-to-client
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_REPO: ${{ secrets.TARGET_REPO }}
+      TARGET_DEPLOY_KEY: ${{ secrets.TARGET_DEPLOY_KEY }}
+    steps:
+      - name: Check that the secrets are set
+        id: check
+        run: |
+          if [ -z "$TARGET_REPO" ] || [ -z "$TARGET_DEPLOY_KEY" ]; then
+            echo "TARGET_REPO or TARGET_DEPLOY_KEY is not set yet; skipping the mirror."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the full history
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push main to the client repository
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$TARGET_DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          git push --force "git@github.com:${TARGET_REPO}.git" "HEAD:refs/heads/main"
+          echo "Mirrored $(git rev-parse --short HEAD) to ${TARGET_REPO} (main)."
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
