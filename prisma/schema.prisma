@@ -1,0 +1,110 @@
+// MySQL schema for the admin panel (books, profile, articles, training).
+// Mirrors the types in content/types.ts so pages keep working unchanged.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Book {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  title        String
+  arabicTitle  String?
+  subtitle     String?
+  publisher    String
+  year         Int?
+  volumes      Int      @default(1)
+  category     String
+  level        String?
+  language     String?
+  description  String   @db.Text
+  coverImage   String?
+  coverTheme   String   @default("navy")
+  featured     Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  samplePages  BookSamplePage[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BookSamplePage {
+  id       Int    @id @default(autoincrement())
+  bookId   Int
+  image    String
+  position Int    @default(0)
+  book     Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+}
+
+// Single-row table holding the profile; list fields are stored as JSON.
+model Profile {
+  id            Int      @id @default(1)
+  name          String
+  fullName      String
+  arabicName    String
+  tagline       String
+  title         String
+  department    String
+  portrait      String
+  email         String
+  facebookLabel String?
+  facebookUrl   String?
+  location      String
+  summary       String   @db.Text
+  bio           Json
+  highlights    Json
+  researchAreas Json
+  languages     Json
+  stats         Json
+  media         Json
+  updatedAt     DateTime @updatedAt
+}
+
+model Article {
+  id          Int     @id @default(autoincrement())
+  no          Int     @unique
+  title       String
+  publishedIn Json
+  year        Int?
+  topic       String
+}
+
+model Training {
+  id            Int     @id @default(autoincrement())
+  title         String
+  organiser     String
+  place         String?
+  date          String
+  year          Int
+  international Boolean @default(false)
+}
+
+model Education {
+  id          Int    @id @default(autoincrement())
+  year        Int
+  degree      String
+  subject     String
+  institution String
+  result      String
+}
+
+// type: "experience" | "leadership" | "committee" | "expert"
+model Position {
+  id           Int     @id @default(autoincrement())
+  type         String
+  role         String
+  organisation String?
+  place        String?
+  sortOrder    Int     @default(0)
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
