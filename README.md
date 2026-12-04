@@ -29,7 +29,7 @@ npm run build && npm start
    - Framework: **Next.js**
    - Node version: **22** (20–24 work)
    - Install: `npm install` (runs `prisma generate` automatically)
-   - Build command: `npm run build` (uses `next build --webpack`, which avoids the Next.js 16 Turbopack build error on Hostinger)
+   - Build command: `npm run build` (uses `next build --webpack`, which avoids the Next.js 16 Turbopack build error on Hostinger). Hostinger servers with an older glibc cannot run Next's native SWC compiler; the project includes `@next/swc-wasm-nodejs` and a plain `next.config.mjs`, so the build falls back to the WebAssembly compiler automatically.
    - Output directory: `.next` (Hostinger applies `output: "standalone"` and starts the server itself)
 3. **Database:** hPanel → Databases → MySQL Databases → create a database and user. Add the environment variable `DATABASE_URL` in the app's settings, in the format shown in `.env.example`. Not needed yet for the public pages; required once the admin panel is added.
 4. Deploy. Every push to `main` can redeploy the site.
