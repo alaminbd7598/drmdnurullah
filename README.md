@@ -36,6 +36,6 @@ npm run build && npm start
 5. First time only, to fill the database (from your computer, with `DATABASE_URL` in `.env`, and Remote MySQL allowed for your IP in hPanel): `npm install && npm run db:push && npm run db:seed`.
 
 ## Auto-sync to Dr. Nurullah's own GitHub and Hostinger
-Every push to `main` here is mirrored to his repository by `.github/workflows/mirror-to-client.yml` (needs the `TARGET_REPO` and `TARGET_DEPLOY_KEY` secrets; skips until they exist). His Hostinger app deploys from his repository. Step-by-step guide in Bangla: [docs/AUTO-DEPLOY-BN.md](docs/AUTO-DEPLOY-BN.md).
+Every push to `main` here is mirrored to his repository by `.github/workflows/mirror-to-client.yml` (needs the `TARGET_REPO` secret plus `TARGET_TOKEN`, a fine-grained token from his account with Contents and Workflows read-and-write on his repo; `TARGET_DEPLOY_KEY` also works; skips until set). His Hostinger app deploys from his repository. Step-by-step guide in Bangla: [docs/AUTO-DEPLOY-BN.md](docs/AUTO-DEPLOY-BN.md).
 
 Never commit `.env` or real passwords; `.gitignore` already excludes them.

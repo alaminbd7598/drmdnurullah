@@ -1,11 +1,15 @@
 # Copies every push on `main` to Dr. Nurullah's own GitHub repository,
 # where Hostinger picks it up and redeploys the site automatically.
 #
-# Needs two secrets in THIS repository (Settings → Secrets and variables → Actions):
-#   TARGET_REPO        e.g. drnurullah/drmdnurullah   (owner/name of his repo)
-#   TARGET_DEPLOY_KEY  the PRIVATE SSH key whose public half is a Deploy Key
-#                      with write access on his repo
-# Until both are set, the job skips without failing.
+# Secrets in THIS repository (Settings → Secrets and variables → Actions):
+#   TARGET_REPO   his repository as owner/name, e.g. drnurullah/drmdnurullah
+#   and ONE of:
+#   TARGET_TOKEN       fine-grained personal access token from HIS account,
+#                      only his repository, Contents + Workflows: Read and write
+#                      (made entirely in the browser — recommended)
+#   TARGET_DEPLOY_KEY  private SSH key whose public half is a Deploy Key with
+#                      write access on his repository
+# Until the secrets are set, the job skips without failing.
 # Guide (Bangla): docs/AUTO-DEPLOY-BN.md
 
 name: Mirror to client repo
@@ -27,27 +31,42 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TARGET_REPO: ${{ secrets.TARGET_REPO }}
+      TARGET_TOKEN: ${{ secrets.TARGET_TOKEN }}
       TARGET_DEPLOY_KEY: ${{ secrets.TARGET_DEPLOY_KEY }}
     steps:
       - name: Check that the secrets are set
         id: check
         run: |
-          if [ -z "$TARGET_REPO" ] || [ -z "$TARGET_DEPLOY_KEY" ]; then
-            echo "TARGET_REPO or TARGET_DEPLOY_KEY is not set yet; skipping the mirror."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$TARGET_REPO" ]; then
+            echo "TARGET_REPO is not set yet; skipping the mirror."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+          elif [ -n "$TARGET_TOKEN" ]; then
+            echo "mode=token" >> "$GITHUB_OUTPUT"
+          elif [ -n "$TARGET_DEPLOY_KEY" ]; then
+            echo "mode=ssh" >> "$GITHUB_OUTPUT"
           else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Neither TARGET_TOKEN nor TARGET_DEPLOY_KEY is set yet; skipping the mirror."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Check out the full history
-        if: steps.check.outputs.ready == 'true'
+        if: steps.check.outputs.mode != 'skip'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Push main to the client repository
-        if: steps.check.outputs.ready == 'true'
+      - name: Push main with the access token
+        if: steps.check.outputs.mode == 'token'
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$TARGET_TOKEN"
+          git push --force "https://x-access-token:${TARGET_TOKEN}@github.com/${TARGET_REPO}.git" "HEAD:refs/heads/main" \
+            || { echo "::error::Push failed. The token may have expired or lack 'Contents' and 'Workflows' read-and-write access on ${TARGET_REPO}. See docs/AUTO-DEPLOY-BN.md."; exit 1; }
+          echo "Mirrored $(git rev-parse --short HEAD) to ${TARGET_REPO} (main)."
+
+      - name: Push main with the deploy key
+        if: steps.check.outputs.mode == 'ssh'
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
