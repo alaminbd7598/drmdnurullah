@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
+import Logo from "./Logo";
 
 export default function Footer() {
   return (
@@ -7,7 +8,7 @@ export default function Footer() {
       <div className="wrap">
         <div className="footer-grid">
           <div>
-            <div className="brand-name" style={{ color: "#fff" }}>Dr. Md. <em>Nurullah</em></div>
+            <div className="f-brand"><Logo size={64} /><div className="brand-name" style={{ color: "#fff" }}>Dr. Md. <em>Nurullah</em></div></div>
             <div className="f-ar">{profile.arabicName}</div>
             <p style={{ maxWidth: 340 }}>{profile.title}. Ph.D. in Islamic Studies, graduate of the Islamic University of Madinah.</p>
           </div>

@@ -33,5 +33,5 @@ export default function CountUp({ value }: { value: string }) {
   }, [target]);
 
   if (!m) return <>{value}</>;
-  return <span ref={ref}>{n}{suffix}</span>;
+  return <span ref={ref} className="count">{n}{suffix}</span>;
 }

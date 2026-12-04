@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import Logo from "./Logo";
 
 const links = [
   { href: "/about/", label: "Biography" },
@@ -34,7 +35,7 @@ export default function Header() {
     <header className={`header${scrolled || open ? " scrolled" : ""}`}>
       <div className="wrap">
         <Link href="/" className="brand" aria-label="Home">
-          <span className="brand-mark"><span>ن</span></span>
+          <Logo />
           <span>
             <span className="brand-name">Dr. Md. <em>Nurullah</em></span>
             <span className="brand-sub">Islamic Scholar · Author</span>
