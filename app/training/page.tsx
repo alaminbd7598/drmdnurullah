@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTrainings, getCV } from "@/lib/content";
 
-export const metadata = { title: "Training & Experience" };
+export const metadata = { title: "Training & Experience", description: "International and national training, conferences and professional experience of Dr. Md. Nurullah Al-Madani." };
 
 export default async function TrainingPage() {
   const trainings = await getTrainings();

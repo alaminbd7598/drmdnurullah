@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { getProfile } from "@/lib/content";
+import CopyEmail from "@/components/CopyEmail";
 
-export const metadata = { title: "Contact" };
+export const metadata = { title: "Contact", description: "Invite Dr. Md. Nurullah Al-Madani for lectures, teacher training, curriculum consultation or Shariah advisory." };
+
+const topics = [
+  { t: "Lectures & speaking", d: "Seminars, conferences, Jumu'ah khutbah and public lectures." },
+  { t: "Teacher training", d: "Pedagogy, Arabic teaching method and madrasah curriculum." },
+  { t: "Shariah advisory", d: "Islamic banking, finance and institutional guidance." },
+  { t: "Books & publications", d: "Textbooks, course books and enquiries about the works." },
+];
 
 export default async function ContactPage() {
   const profile = await getProfile();
@@ -16,29 +24,24 @@ export default async function ContactPage() {
       </section>
       <section className="section">
         <div className="wrap contact-grid">
-          <div className="reveal">
-            <div className="c-card"><i>✉</i><div><small>Email</small><b><a href={`mailto:${profile.email}`}>{profile.email}</a></b></div></div>
-            <div className="c-card"><i>⌂</i><div><small>Office</small><b>BMTTI, Board Bazar, Gazipur</b><span style={{ color: "var(--muted)", fontSize: 14 }}>Directorate of Madrasah Education</span></div></div>
-            <div className="c-card"><i>f</i><div><small>Facebook</small><b>{profile.facebook.label}</b></div></div>
-            <div className="c-card"><i>✦</i><div><small>Languages</small><b>{profile.languages.join(" · ")}</b></div></div>
-          </div>
-          {/* The form is a front-end placeholder; it will send through the backend once that is set up. */}
-          <form className="form reveal" action={`mailto:${profile.email}`} method="post" encType="text/plain">
-            <div className="row">
-              <div><label>Name</label><input name="name" required /></div>
-              <div><label>Email</label><input name="email" type="email" required /></div>
+          <div className="mail-card reveal">
+            <div className="eyebrow">Write by email</div>
+            <a className="mail-addr" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <p>Please mention the topic, date and venue in your message. Emails are read personally and answered as soon as possible.</p>
+            <div className="hero-btns">
+              <a href={`mailto:${profile.email}`} className="btn btn-gold">Write an email <span className="arrow">→</span></a>
+              <CopyEmail email={profile.email} />
             </div>
-            <label>Subject</label>
-            <select name="subject" defaultValue="Lecture or speaking invitation">
-              <option>Lecture or speaking invitation</option>
-              <option>Teacher training</option>
-              <option>Books</option>
-              <option>Other</option>
-            </select>
-            <label>Message</label>
-            <textarea name="message" rows={6} required />
-            <button className="btn btn-dark" type="submit">Send message <span className="arrow">→</span></button>
-          </form>
+            <div className="topics">
+              {topics.map((x) => <div key={x.t}><b>{x.t}</b><span>{x.d}</span></div>)}
+            </div>
+          </div>
+          <div className="reveal">
+            <div className="c-card"><i>⌂</i><div><small>Office</small><b>BMTTI, Board Bazar, Gazipur</b><span>Bangladesh Madrasah Teachers&apos; Training Institute, Directorate of Madrasah Education</span></div></div>
+            <div className="c-card"><i>f</i><div><small>Facebook</small>{profile.facebook.url ? <b><a href={profile.facebook.url} target="_blank" rel="noopener noreferrer">{profile.facebook.label}</a></b> : <b>{profile.facebook.label}</b>}</div></div>
+            <div className="c-card"><i>✦</i><div><small>Languages</small><b>{profile.languages.join(" · ")}</b></div></div>
+            <div className="c-card"><i>◷</i><div><small>Location</small><b>{profile.location}</b></div></div>
+          </div>
         </div>
       </section>
     </>

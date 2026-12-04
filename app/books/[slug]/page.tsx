@@ -10,7 +10,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const book = await getBook((await params).slug);
-  return { title: book ? book.title : "Book" };
+  return book ? { title: book.title, description: book.description } : { title: "Book" };
 }
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -20,7 +20,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
   const specs = [
     { k: "Publisher", v: book.publisher },
-    { k: "Year", v: book.year ? String(book.year) : "—" },
+    ...(book.year ? [{ k: "Year", v: String(book.year) }] : []),
     { k: "Volumes", v: String(book.volumes) },
     { k: "Category", v: book.category },
     { k: "Level", v: book.level ?? "General readers" },
@@ -36,7 +36,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
       </section>
       <section className="section">
         <div className="wrap book-detail">
-          <div className="stage reveal"><BookCover book={book} /></div>
+          <div className="stage reveal"><div className="book3d"><BookCover book={book} /></div></div>
           <div className="reveal">
             {book.arabicTitle && <div className="bar">{book.arabicTitle}</div>}
             <h1>{book.title}</h1>

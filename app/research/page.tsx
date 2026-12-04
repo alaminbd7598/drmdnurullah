@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getArticles } from "@/lib/content";
 
-export const metadata = { title: "Research Articles" };
+export const metadata = { title: "Research Articles", description: "Thirty-seven research articles by Dr. Md. Nurullah Al-Madani on education, Arabic, creed and society." };
 
 export default async function ResearchPage() {
   const articles = await getArticles();

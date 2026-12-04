@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { getProfile, getFeaturedBooks, getBooks, getTrainings, getArticles, bookCategories, totalVolumes } from "@/lib/content";
 import BookCard from "@/components/BookCard";
+import BookCover from "@/components/BookCover";
+import Portrait from "@/components/Portrait";
+import CountUp from "@/components/CountUp";
 
 export default async function Home() {
   const profile = await getProfile();
-  const featured = (await getFeaturedBooks()).slice(0, 5);
+  const featuredAll = await getFeaturedBooks();
+  const spotlight = featuredAll.find((b) => b.slug === "islamic-law-and-law-science") ?? featuredAll[0];
+  const featured = featuredAll.filter((b) => b.slug !== spotlight?.slug).slice(0, 5);
   const books = await getBooks();
   const trainings = (await getTrainings()).filter((t) => t.international).slice(0, 3);
   const articles = (await getArticles()).filter((a) => [1, 4, 10, 23].includes(a.no));
@@ -13,6 +18,7 @@ export default async function Home() {
     <>
       {/* HERO */}
       <section className="hero pattern">
+        <div className="hero-glow" aria-hidden />
         <div className="wrap">
           <div>
             <div className="hero-ar arabic reveal">{profile.arabicName}</div>
@@ -35,28 +41,29 @@ export default async function Home() {
           </div>
           <div className="portrait reveal">
             <div className="arch">
-              <div className="arch-img"><img src={profile.portrait} alt={profile.fullName} /></div>
+              <div className="arch-img"><Portrait src={profile.portrait} alt={profile.fullName} /></div>
             </div>
-            <div className="float-card one floaty"><b>38</b><small>Published books</small></div>
+            <div className="float-card one floaty"><b><CountUp value="38" /></b><small>Published books</small></div>
             <div className="float-card two floaty delay">
               <span className="seal">✦</span>
               <span><strong>Ph.D. Islamic Studies</strong><span>Islamic University of Madinah</span></span>
             </div>
           </div>
         </div>
+        <a href="#about" className="scroll-cue" aria-label="Scroll to biography"><span /></a>
       </section>
 
       {/* STATS */}
       <div className="stats">
         <div className="wrap stats-grid reveal">
           {profile.stats.map((s) => (
-            <div className="stat" key={s.label}><b>{s.value}</b><span>{s.label}</span></div>
+            <div className="stat" key={s.label}><b><CountUp value={s.value} /></b><span>{s.label}</span></div>
           ))}
         </div>
       </div>
 
       {/* ABOUT */}
-      <section className="section">
+      <section className="section" id="about">
         <div className="wrap">
           <div className="sec-head reveal">
             <div className="eyebrow center">Biography</div>
@@ -81,6 +88,31 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* FEATURED BOOK */}
+      {spotlight && (
+        <section className="section paper spotlight">
+          <div className="wrap spot-grid">
+            <div className="spot-stage reveal">
+              <div className="book3d"><BookCover book={spotlight} /></div>
+            </div>
+            <div className="reveal">
+              <div className="eyebrow">Featured Book</div>
+              <h2 className="spot-title">{spotlight.title}</h2>
+              <div className="spot-meta">{spotlight.publisher}{spotlight.year ? ` · ${spotlight.year}` : ""}</div>
+              <p className="spot-desc">{spotlight.description}</p>
+              <div className="spot-facts">
+                <div><small>Category</small><b>{spotlight.category}</b></div>
+                <div><small>Readers</small><b>{spotlight.level ?? "General readers"}</b></div>
+              </div>
+              <div className="hero-btns">
+                <Link href={`/books/${spotlight.slug}/`} className="btn btn-dark">View the book <span className="arrow">→</span></Link>
+                <Link href="/books/" className="btn btn-outline">All publications</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* BOOKS */}
       <section className="section dark pattern">

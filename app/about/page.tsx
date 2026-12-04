@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getProfile, getCV } from "@/lib/content";
 
-export const metadata = { title: "Biography" };
+export const metadata = { title: "Biography", description: "Biography, education and career of Dr. Md. Nurullah Al-Madani, Vice Principal of BMTTI and graduate of the Islamic University of Madinah." };
 
 export default async function AboutPage() {
   const profile = await getProfile();
@@ -43,6 +43,25 @@ export default async function AboutPage() {
       </section>
 
       <section className="section paper">
+        <div className="wrap">
+          <div className="sec-head reveal"><div className="eyebrow center">Career</div><h2>Professional Journey</h2><div className="orn" /></div>
+          <ol className="career reveal">
+            {cv.experience.map((p, i) => (
+              <li key={p.role + p.organisation} className={i === 0 ? "now" : ""}>
+                <span className="dot" aria-hidden />
+                <div>
+                  {i === 0 && <span className="badge">Current</span>}
+                  <h4>{p.role}</h4>
+                  <p>{p.organisation}</p>
+                  {p.place && <small>{p.place}</small>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="wrap">
           <div className="sec-head reveal"><div className="eyebrow center">Service</div><h2>Leadership &amp; Honorary Positions</h2><div className="orn" /></div>
           <div className="two-col reveal">

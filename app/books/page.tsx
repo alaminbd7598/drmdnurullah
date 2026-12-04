@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getBooks, bookCategories, totalVolumes } from "@/lib/content";
 import BookBrowser from "@/components/BookBrowser";
 
-export const metadata = { title: "Books" };
+export const metadata = { title: "Books", description: "All 38 books by Dr. Md. Nurullah Al-Madani: national madrasah textbooks, university course books and works on Arabic, Fiqh and Hadith." };
 
 export default async function BooksPage() {
   const books = await getBooks();

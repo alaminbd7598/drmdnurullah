@@ -7,7 +7,7 @@ export const profile = {
   tagline: "Educationist · Islamic Scholar · Author",
   title: "Vice Principal, Bangladesh Madrasah Teachers' Training Institute (BMTTI)",
   department: "Directorate of Madrasah Education, Ministry of Education, Gazipur",
-  portrait: "/images/portrait.png",
+  portrait: "/images/portrait.jpg", // a .webp with the same name is used when the browser supports it
   email: "nur.bmtti@gmail.com",
   facebook: { label: "Md. Nurullah Al Madani", url: "" as string }, // add the profile link when known
   location: "Dhaka, Bangladesh",

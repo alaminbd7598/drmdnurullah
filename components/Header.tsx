@@ -25,6 +25,10 @@ export default function Header() {
   }, []);
 
   useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   return (
     <header className={`header${scrolled || open ? " scrolled" : ""}`}>
@@ -44,7 +48,7 @@ export default function Header() {
           ))}
         </nav>
         <Link href="/contact/" className="header-cta">Invite to Speak</Link>
-        <button className="menu-btn" aria-label="Menu" onClick={() => setOpen(!open)}>
+        <button className={`menu-btn${open ? " x" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
           <span /><span /><span />
         </button>
       </div>
